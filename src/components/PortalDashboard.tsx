@@ -1,17 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import {
-  Plus,
-  LogOut,
-  Search,
-  Calendar,
-  MapPin,
-  Pencil,
-  Lock,
-  ArrowUpRight,
-  FileText,
-} from 'lucide-react';
+import Link from 'next/link';
 import type { EventRecord, User } from '@/lib/types';
 import {
   APPROVAL_ROLES,
@@ -20,6 +10,18 @@ import {
   canConvenerEditEvent,
   canRoleReviewEvent,
 } from '@/lib/workflow';
+import {
+  IconArrowUpRight,
+  IconCalendar,
+  IconFileText,
+  IconLock,
+  IconLogOut,
+  IconMapPin,
+  IconPencil,
+  IconPlus,
+  IconSearch,
+  IconSettings,
+} from './Icons';
 
 interface PortalDashboardProps {
   user: User;
@@ -91,35 +93,44 @@ export default function PortalDashboard({
   }, [activeTab, events, searchQuery, user.role]);
 
   return (
-    <div className="min-h-screen bg-[#f6f7f9]">
-      {/* Minimal Sticky Header */}
-      <header className="sticky top-0 z-30 backdrop-blur-md bg-white/80 border-b border-black/[0.06]">
+    <div className="min-h-dvh bg-[#FBFBFA]">
+      <header className="sticky top-0 z-30 backdrop-blur-sm bg-[#FBFBFA]/90 border-b border-[#EAEAEA]">
         <div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-gray-900 text-amber-300 flex items-center justify-center font-bold text-xs">
+            <div className="w-8 h-8 rounded-[6px] bg-[#111111] text-[#FFFFFF] flex items-center justify-center font-mono font-semibold text-xs">
               GU
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-sm font-semibold text-gray-900">
+              <span className="text-sm font-semibold text-[#111111]">
                 Geeta University
               </span>
-              <span className="hidden sm:inline text-xs text-gray-400">
+              <span className="hidden sm:inline text-xs text-[#787774]">
                 / Event Approval
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-2 text-right">
+            {user.role === 'ADMIN' && (
+              <Link
+                href="/admin"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#111111] bg-[#FFFFFF] hover:bg-[#F7F6F3] border border-[#EAEAEA] px-3 py-1.5 rounded-[6px] transition-colors"
+              >
+                <IconSettings className="w-3.5 h-3.5" />
+                Admin Portal
+              </Link>
+            )}
+
+            <div className="hidden sm:flex items-center gap-2.5 text-right">
               <div>
-                <div className="text-xs font-medium text-gray-900">
+                <div className="text-xs font-medium text-[#111111]">
                   {user.name}
                 </div>
-                <div className="text-[11px] text-gray-400">
+                <div className="text-[11px] text-[#787774]">
                   {ROLE_META[user.role].shortLabel}
                 </div>
               </div>
-              <div className="w-8 h-8 rounded-full bg-gray-100 text-gray-700 text-xs font-semibold flex items-center justify-center ring-1 ring-black/[0.06]">
+              <div className="w-8 h-8 rounded-[6px] bg-[#F7F6F3] text-[#111111] text-xs font-semibold flex items-center justify-center border border-[#EAEAEA]">
                 {user.name.charAt(0)}
               </div>
             </div>
@@ -127,29 +138,31 @@ export default function PortalDashboard({
             <button
               type="button"
               onClick={onLogout}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-600 hover:text-gray-900 bg-white hover:bg-gray-50 ring-1 ring-black/[0.08] px-3 py-1.5 rounded-lg transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2F3437] hover:text-[#111111] bg-[#FFFFFF] hover:bg-[#F7F6F3] border border-[#EAEAEA] px-3 py-1.5 rounded-[6px] transition-colors cursor-pointer"
             >
-              <LogOut className="w-3.5 h-3.5" />
-              Switch Role
+              <IconLogOut className="w-3.5 h-3.5" />
+              Sign out
             </button>
           </div>
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-8 py-10 space-y-8">
-        {/* Clean Editorial Header */}
+      <main className="max-w-6xl mx-auto px-4 sm:px-8 py-12 space-y-10 animate-enter">
+        {/* Editorial Header */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <div className="text-xs font-medium text-indigo-600 mb-1">
+            <div className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#787774] mb-1.5">
               {ROLE_META[user.role].label}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-semibold text-gray-900 tracking-tight">
-              Event Proposals
+            <h1 className="font-editorial text-3xl sm:text-4xl font-medium text-[#111111]">
+              Event proposals
             </h1>
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="text-sm text-[#787774] mt-1.5 max-w-xl">
               {user.role === 'CONVENER'
-                ? 'Submit new event proformas, revise rejected proposals, and view approved events.'
-                : 'Review proposals at your stage, leave remarks, and view all approved events.'}
+                ? 'Submit new event proformas, revise returned proposals, and track approvals.'
+                : user.role === 'ADMIN'
+                ? 'Overview of all event proformas across schools and approval stages.'
+                : 'Review proposals awaiting your endorsement, record remarks, and track status.'}
             </p>
           </div>
 
@@ -157,62 +170,58 @@ export default function PortalDashboard({
             <button
               type="button"
               onClick={onCreateNew}
-              className="inline-flex items-center gap-2 bg-gray-900 hover:bg-gray-800 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-xs transition cursor-pointer"
+              className="inline-flex items-center gap-2 bg-[#111111] hover:bg-[#2F3437] active:scale-[0.98] text-[#FFFFFF] text-sm font-medium px-4 py-2.5 rounded-[6px] transition cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
-              New Event Proforma
+              <IconPlus className="w-4 h-4" />
+              New event proforma
             </button>
           )}
         </div>
 
         {/* Unified Metric Strip */}
-        <div className="bg-white rounded-2xl ring-1 ring-black/[0.05] shadow-[0_2px_12px_rgba(0,0,0,0.03)] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-gray-100">
+        <div className="bg-[#FFFFFF] rounded-[8px] border border-[#EAEAEA] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#EAEAEA]">
           {[
             {
               tab: 'ACTION' as FilterTab,
               label:
                 user.role === 'CONVENER'
-                  ? 'Needs Revision'
-                  : 'Pending My Approval',
+                  ? 'Needs revision'
+                  : 'Pending my review',
               value: counts.action,
-              accent: 'text-amber-600',
             },
             {
               tab: 'IN_PROGRESS' as FilterTab,
-              label: 'In Pipeline',
+              label: 'In pipeline',
               value: counts.inProgress,
-              accent: 'text-indigo-600',
             },
             {
               tab: 'APPROVED' as FilterTab,
               label: 'Approved',
               value: counts.approved,
-              accent: 'text-emerald-600',
             },
             {
               tab: 'ALL' as FilterTab,
-              label: 'Total Proformas',
+              label: 'Total proformas',
               value: counts.all,
-              accent: 'text-gray-900',
             },
           ].map((item) => (
             <button
               key={item.tab}
               type="button"
               onClick={() => setActiveTab(item.tab)}
-              className={`p-5 text-left transition cursor-pointer first:rounded-tl-2xl lg:first:rounded-l-2xl last:rounded-br-2xl lg:last:rounded-r-2xl ${
-                activeTab === item.tab ? 'bg-gray-50/90' : 'hover:bg-gray-50/50'
+              className={`p-5 sm:p-6 text-left transition-colors cursor-pointer ${
+                activeTab === item.tab ? 'bg-[#F7F6F3]' : 'hover:bg-[#FBFBFA]'
               }`}
             >
-              <div className="text-xs font-medium text-gray-500">{item.label}</div>
-              <div className={`text-2xl font-semibold mt-1 ${item.accent}`}>
+              <div className="text-xs font-medium text-[#787774]">{item.label}</div>
+              <div className="font-editorial tabular-nums text-3xl font-medium mt-1.5 text-[#111111]">
                 {item.value}
               </div>
             </button>
           ))}
         </div>
 
-        {/* Filter Pills + Search */}
+        {/* Filter Bar & Search */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-1.5">
             {(
@@ -222,10 +231,10 @@ export default function PortalDashboard({
                   id: 'ACTION',
                   label:
                     user.role === 'CONVENER'
-                      ? `Needs Revision (${counts.action})`
-                      : `Pending Me (${counts.action})`,
+                      ? `Needs revision (${counts.action})`
+                      : `Pending me (${counts.action})`,
                 },
-                { id: 'IN_PROGRESS', label: `In Pipeline (${counts.inProgress})` },
+                { id: 'IN_PROGRESS', label: `In pipeline (${counts.inProgress})` },
                 { id: 'APPROVED', label: `Approved (${counts.approved})` },
                 { id: 'REJECTED', label: `Rejected (${counts.rejected})` },
               ] as const
@@ -234,10 +243,10 @@ export default function PortalDashboard({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition ${
+                className={`px-3 py-1.5 rounded-[6px] text-xs font-medium cursor-pointer transition-colors ${
                   activeTab === tab.id
-                    ? 'bg-gray-900 text-white'
-                    : 'text-gray-600 hover:text-gray-900 bg-white ring-1 ring-black/[0.06]'
+                    ? 'bg-[#111111] text-[#FFFFFF]'
+                    : 'text-[#2F3437] hover:text-[#111111] bg-[#FFFFFF] border border-[#EAEAEA] hover:bg-[#F7F6F3]'
                 }`}
               >
                 {tab.label}
@@ -246,26 +255,26 @@ export default function PortalDashboard({
           </div>
 
           <div className="relative w-full sm:w-64">
-            <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <IconSearch className="w-3.5 h-3.5 text-[#787774] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search events..."
-              className="w-full rounded-full bg-white ring-1 ring-black/[0.07] pl-9 pr-4 py-1.5 text-xs text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900"
+              placeholder="Search proposals..."
+              className="w-full rounded-[6px] bg-[#FFFFFF] border border-[#EAEAEA] pl-8 pr-3.5 py-1.5 text-xs text-[#111111] placeholder:text-[#A3A29E] focus:outline-none focus:border-[#111111] transition-colors"
             />
           </div>
         </div>
 
-        {/* Clean Event List */}
+        {/* Event List */}
         {filteredEvents.length === 0 ? (
-          <div className="bg-white rounded-2xl ring-1 ring-black/[0.05] p-14 text-center">
-            <FileText className="w-8 h-8 text-gray-300 mx-auto mb-3" />
-            <div className="text-sm font-medium text-gray-900">
-              No events in this view
+          <div className="bg-[#FFFFFF] rounded-[8px] border border-[#EAEAEA] p-16 text-center">
+            <IconFileText className="w-7 h-7 text-[#C4C3BF] mx-auto mb-3" />
+            <div className="text-sm font-medium text-[#111111]">
+              No proposals in this view
             </div>
-            <p className="text-xs text-gray-500 mt-1">
-              Switch filters or create a new event proforma.
+            <p className="text-xs text-[#787774] mt-1">
+              Adjust your filter or create a new event proforma.
             </p>
           </div>
         ) : (
@@ -282,56 +291,55 @@ export default function PortalDashboard({
                 <div
                   key={ev.id}
                   onClick={() => onViewEvent(ev)}
-                  className="bg-white rounded-2xl ring-1 ring-black/[0.05] hover:ring-black/[0.14] shadow-[0_1px_3px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.05)] p-5 sm:p-6 transition-all duration-200 cursor-pointer group"
+                  className="bg-[#FFFFFF] rounded-[8px] border border-[#EAEAEA] hover:border-[#CFCED0] hover:shadow-[0_2px_8px_rgba(0,0,0,0.03)] p-5 sm:p-6 transition-all duration-200 cursor-pointer group"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="min-w-0 flex-1 space-y-2">
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="font-mono text-[11px] font-medium text-gray-400">
+                        <span className="font-mono text-[11px] font-medium text-[#787774]">
                           {ev.referenceCode}
                         </span>
                         <span
-                          className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${statusMeta.badgeClass}`}
+                          className={`text-[10px] uppercase tracking-[0.06em] font-semibold px-2.5 py-0.5 rounded-full border ${statusMeta.badgeClass}`}
                         >
                           {statusMeta.label}
                         </span>
                         {ev.cycle > 1 && (
-                          <span className="text-[11px] text-gray-400">
-                            Cycle #{ev.cycle}
+                          <span className="font-mono text-[11px] text-[#787774]">
+                            Cycle {ev.cycle}
                           </span>
                         )}
                       </div>
 
-                      <h3 className="text-base sm:text-lg font-semibold text-gray-900 group-hover:text-indigo-700 transition truncate">
+                      <h3 className="text-base sm:text-lg font-semibold text-[#111111] group-hover:text-[#2F3437] transition-colors truncate">
                         {ev.proforma.eventTitle}
                       </h3>
 
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#787774]">
                         <span>{ev.proforma.schoolDepartment}</span>
                         {ev.proforma.proposedDates && (
-                          <span className="inline-flex items-center gap-1">
-                            <Calendar className="w-3.5 h-3.5 text-gray-400" />
+                          <span className="inline-flex items-center gap-1.5">
+                            <IconCalendar className="w-3.5 h-3.5 text-[#787774]" />
                             {ev.proforma.proposedDates}
                           </span>
                         )}
                         {ev.proforma.venue && (
-                          <span className="inline-flex items-center gap-1">
-                            <MapPin className="w-3.5 h-3.5 text-gray-400" />
+                          <span className="inline-flex items-center gap-1.5">
+                            <IconMapPin className="w-3.5 h-3.5 text-[#787774]" />
                             {ev.proforma.venue}
                           </span>
                         )}
                       </div>
                     </div>
 
-                    {/* Right Side: Mini Progress Bar & Action */}
                     <div
                       className="flex items-center gap-5 shrink-0"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <div className="hidden md:block w-36">
-                        <div className="flex items-center justify-between text-[11px] text-gray-500 mb-1.5">
+                        <div className="flex items-center justify-between text-[11px] text-[#787774] mb-1.5">
                           <span>Approvals</span>
-                          <span className="font-medium text-gray-700">
+                          <span className="font-mono font-medium text-[#111111] tabular-nums">
                             {approvedCount}/5
                           </span>
                         </div>
@@ -343,14 +351,14 @@ export default function PortalDashboard({
                               <div
                                 key={r}
                                 title={`${r}: ${st}`}
-                                className={`h-1.5 rounded-full ${
+                                className={`h-1.5 rounded-[2px] ${
                                   st === 'APPROVED'
-                                    ? 'bg-emerald-500'
+                                    ? 'bg-[#346538]'
                                     : st === 'REJECTED'
-                                    ? 'bg-rose-500'
+                                    ? 'bg-[#9F2F2D]'
                                     : isCur
-                                    ? 'bg-amber-400'
-                                    : 'bg-gray-200'
+                                    ? 'bg-[#D4A017]'
+                                    : 'bg-[#EAEAEA]'
                                 }`}
                               />
                             );
@@ -362,10 +370,10 @@ export default function PortalDashboard({
                         <button
                           type="button"
                           onClick={() => onViewEvent(ev)}
-                          className="inline-flex items-center gap-1.5 bg-gray-900 hover:bg-gray-800 text-white text-xs font-medium px-3.5 py-2 rounded-xl transition cursor-pointer"
+                          className="inline-flex items-center gap-1.5 bg-[#111111] hover:bg-[#2F3437] active:scale-[0.98] text-[#FFFFFF] text-xs font-medium px-3.5 py-2 rounded-[6px] transition cursor-pointer"
                         >
                           Review
-                          <ArrowUpRight className="w-3.5 h-3.5" />
+                          <IconArrowUpRight className="w-3.5 h-3.5" />
                         </button>
                       )}
 
@@ -373,9 +381,9 @@ export default function PortalDashboard({
                         <button
                           type="button"
                           onClick={() => onEditEvent(ev)}
-                          className="inline-flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 ring-1 ring-amber-200 text-xs font-medium px-3.5 py-2 rounded-xl transition cursor-pointer"
+                          className="inline-flex items-center gap-1.5 bg-[#FBF3DB] hover:bg-[#F5E9C3] text-[#956400] border border-[#EFE3BE] text-xs font-medium px-3.5 py-2 rounded-[6px] transition cursor-pointer"
                         >
-                          <Pencil className="w-3.5 h-3.5" />
+                          <IconPencil className="w-3.5 h-3.5" />
                           {ev.status === 'REJECTED' ? 'Edit & Reapply' : 'Edit'}
                         </button>
                       )}
@@ -383,9 +391,9 @@ export default function PortalDashboard({
                       {user.role === 'CONVENER' && !canEdit && (
                         <span
                           title="Edit blocked after HOS approval"
-                          className="inline-flex items-center gap-1 text-[11px] font-medium text-gray-400 bg-gray-50 px-2.5 py-1.5 rounded-lg"
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#787774] bg-[#F7F6F3] border border-[#EAEAEA] px-2.5 py-1.5 rounded-[6px]"
                         >
-                          <Lock className="w-3 h-3" />
+                          <IconLock className="w-3 h-3" />
                           Locked
                         </span>
                       )}
@@ -394,10 +402,10 @@ export default function PortalDashboard({
                         <button
                           type="button"
                           onClick={() => onViewEvent(ev)}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-gray-900 px-3 py-1.5 rounded-lg hover:bg-gray-100 transition cursor-pointer"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#2F3437] hover:text-[#111111] px-3 py-1.5 rounded-[6px] border border-[#EAEAEA] bg-[#FFFFFF] hover:bg-[#F7F6F3] transition cursor-pointer"
                         >
                           Open
-                          <ArrowUpRight className="w-3.5 h-3.5" />
+                          <IconArrowUpRight className="w-3.5 h-3.5" />
                         </button>
                       )}
                     </div>

@@ -2,14 +2,13 @@
 
 import React, { useMemo, useState } from 'react';
 import {
-  Plus,
-  Trash2,
-  Send,
-  RotateCcw,
-  ArrowLeft,
-  ArrowRight,
-  Check,
-} from 'lucide-react';
+  IconArrowLeft,
+  IconArrowRight,
+  IconCheck,
+  IconPlus,
+  IconRotateCcw,
+  IconTrash,
+} from './Icons';
 import type { EventRecord, ProformaData } from '@/lib/types';
 import { createEmptyProforma } from '@/lib/workflow';
 
@@ -55,7 +54,7 @@ const STEPS = [
 ];
 
 const inputClass =
-  'w-full rounded-xl bg-gray-50/70 ring-1 ring-gray-200 px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gray-900 transition';
+  'w-full rounded-[6px] bg-[#FFFFFF] border border-[#EAEAEA] px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:outline-none focus:border-[#111111] transition';
 
 const labelClass = 'block text-xs font-medium text-gray-700 mb-1.5';
 
@@ -150,7 +149,7 @@ export default function ProformaForm({
   };
 
   return (
-    <div className="min-h-screen bg-[#f6f7f9] py-8 px-4 sm:px-8">
+    <div className="min-h-screen bg-[#FBFBFA] py-8 px-4 sm:px-8">
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Clean Top Header */}
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -158,9 +157,9 @@ export default function ProformaForm({
             <button
               type="button"
               onClick={onCancel}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-600 hover:text-gray-900 bg-white ring-1 ring-black/[0.07] px-3 py-2 rounded-xl cursor-pointer transition"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-600 hover:text-gray-900 bg-white border border-[#EAEAEA] px-3 py-2 rounded-[6px] cursor-pointer transition"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <IconArrowLeft className="w-3.5 h-3.5" />
               Back
             </button>
             <div>
@@ -182,16 +181,16 @@ export default function ProformaForm({
               type="button"
               disabled={submitting}
               onClick={() => void handleSubmit()}
-              className="inline-flex items-center gap-2 bg-gray-900 hover:bg-gray-800 disabled:opacity-50 text-white text-xs font-medium px-4 py-2.5 rounded-xl cursor-pointer transition"
+              className="inline-flex items-center gap-2 bg-[#111111] hover:bg-[#2F3437] disabled:opacity-50 text-white text-xs font-medium px-4 py-2.5 rounded-[6px] cursor-pointer transition"
             >
               {isRejected ? (
                 <>
-                  <RotateCcw className="w-3.5 h-3.5" />
+                  <IconRotateCcw className="w-3.5 h-3.5" />
                   {submitting ? 'Reapplying...' : 'Save & Reapply to HOS'}
                 </>
               ) : (
                 <>
-                  <Send className="w-3.5 h-3.5" />
+                  <IconArrowRight className="w-3.5 h-3.5" />
                   {submitting ? 'Saving...' : 'Save Changes'}
                 </>
               )}
@@ -200,7 +199,7 @@ export default function ProformaForm({
         </div>
 
         {isRejected && initialEvent?.rejectedRemark && (
-          <div className="bg-rose-50 ring-1 ring-rose-200 rounded-2xl p-5">
+          <div className="bg-[#FDEBEC] border border-[#F6D2D4] rounded-[8px] p-5">
             <div className="text-xs font-semibold text-rose-900">
               Rejected by {initialEvent.rejectedByRole}: {initialEvent.rejectedRemark}
             </div>
@@ -209,13 +208,13 @@ export default function ProformaForm({
               value={resubmitRemark}
               onChange={(e) => setResubmitRemark(e.target.value)}
               placeholder="Optional resubmission note for HOS & reviewers..."
-              className="mt-3 w-full rounded-xl bg-white ring-1 ring-rose-200 px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-rose-400"
+              className="mt-3 w-full rounded-[6px] bg-white ring-1 ring-rose-200 px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-rose-400"
             />
           </div>
         )}
 
         {error && (
-          <div className="bg-rose-50 ring-1 ring-rose-200 text-rose-700 text-sm rounded-2xl px-4 py-3">
+          <div className="bg-[#FDEBEC] border border-[#F6D2D4] text-[#9F2F2D] text-sm rounded-[8px] px-4 py-3">
             {error}
           </div>
         )}
@@ -223,7 +222,7 @@ export default function ProformaForm({
         {/* Two-Column Wizard Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Stepper */}
-          <aside className="lg:col-span-4 bg-white rounded-2xl ring-1 ring-black/[0.05] p-3 space-y-1 lg:sticky lg:top-8">
+          <aside className="lg:col-span-4 bg-white rounded-[8px] border border-[#EAEAEA] p-3 space-y-1 lg:sticky lg:top-8">
             {STEPS.map((s) => {
               const isActive = step === s.id;
               const isDone = step > s.id;
@@ -232,9 +231,9 @@ export default function ProformaForm({
                   key={s.id}
                   type="button"
                   onClick={() => setStep(s.id)}
-                  className={`w-full text-left flex items-center gap-3 px-3.5 py-3 rounded-xl transition cursor-pointer ${
+                  className={`w-full text-left flex items-center gap-3 px-3.5 py-3 rounded-[6px] transition cursor-pointer ${
                     isActive
-                      ? 'bg-gray-900 text-white'
+                      ? 'bg-[#111111] text-white'
                       : 'hover:bg-gray-50 text-gray-700'
                   }`}
                 >
@@ -247,7 +246,7 @@ export default function ProformaForm({
                         : 'bg-gray-100 text-gray-500'
                     }`}
                   >
-                    {isDone ? <Check className="w-3.5 h-3.5" /> : s.id}
+                    {isDone ? <IconCheck className="w-3.5 h-3.5" /> : s.id}
                   </div>
                   <div className="min-w-0">
                     <div className="text-xs font-semibold truncate">{s.title}</div>
@@ -265,12 +264,12 @@ export default function ProformaForm({
           </aside>
 
           {/* Right Form Canvas */}
-          <div className="lg:col-span-8 bg-white rounded-3xl ring-1 ring-black/[0.05] shadow-[0_4px_24px_rgba(0,0,0,0.03)] p-6 sm:p-10">
+          <div className="lg:col-span-8 bg-white rounded-[8px] border border-[#EAEAEA] p-6 sm:p-10">
             {/* STEP 1: EVENT DETAILS */}
             {step === 1 && (
               <div className="space-y-6">
                 <div>
-                  <div className="text-xs font-medium text-indigo-600">
+                  <div className="text-xs font-medium text-[#787774]">
                     Step 1 of 5 • Section 1
                   </div>
                   <h2 className="text-xl font-semibold text-gray-900 mt-0.5">
@@ -419,7 +418,7 @@ export default function ProformaForm({
 
                   <div>
                     <label className={labelClass}>Mode</label>
-                    <div className="inline-flex p-1 bg-gray-100 rounded-xl gap-1">
+                    <div className="inline-flex p-1 bg-gray-100 rounded-[6px] gap-1">
                       {(['Online', 'Offline', 'Hybrid'] as const).map((m) => (
                         <button
                           key={m}
@@ -440,7 +439,7 @@ export default function ProformaForm({
                   <div>
                     <label className={labelClass}>Registration Fee</label>
                     <div className="flex items-center gap-2">
-                      <div className="inline-flex p-1 bg-gray-100 rounded-xl gap-1">
+                      <div className="inline-flex p-1 bg-gray-100 rounded-[6px] gap-1">
                         {(['Free', 'Paid'] as const).map((t) => (
                           <button
                             key={t}
@@ -474,7 +473,7 @@ export default function ProformaForm({
                             })
                           }
                           placeholder="Rs."
-                          className="w-24 rounded-xl bg-gray-50/70 ring-1 ring-gray-200 px-3 py-1.5 text-sm"
+                          className="w-24 rounded-[6px] bg-[#FFFFFF] border border-[#EAEAEA] px-3 py-1.5 text-sm"
                         />
                       )}
                     </div>
@@ -492,7 +491,7 @@ export default function ProformaForm({
                             onClick={() => toggleAudience(opt)}
                             className={`px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition ${
                               selected
-                                ? 'bg-gray-900 text-white'
+                                ? 'bg-[#111111] text-white'
                                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200/70'
                             }`}
                           >
@@ -510,7 +509,7 @@ export default function ProformaForm({
             {step === 2 && (
               <div className="space-y-8">
                 <div>
-                  <div className="text-xs font-medium text-indigo-600">
+                  <div className="text-xs font-medium text-[#787774]">
                     Step 2 of 5 • Sections 2 &amp; 5
                   </div>
                   <h2 className="text-xl font-semibold text-gray-900 mt-0.5">
@@ -525,7 +524,7 @@ export default function ProformaForm({
                   {form.organizingTeam.map((member, idx) => (
                     <div
                       key={idx}
-                      className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-gray-50/80 rounded-2xl p-3.5"
+                      className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-[#F7F6F3] rounded-[8px] p-3.5"
                     >
                       <div className="sm:col-span-4 text-xs font-medium text-gray-700">
                         {member.role}
@@ -540,7 +539,7 @@ export default function ProformaForm({
                             setForm({ ...form, organizingTeam: next });
                           }}
                           placeholder="Full Name"
-                          className="w-full rounded-xl bg-white ring-1 ring-gray-200 px-3 py-2 text-sm"
+                          className="w-full rounded-[6px] bg-white border border-[#EAEAEA] px-3 py-2 text-sm"
                         />
                       </div>
                       <div className="sm:col-span-4">
@@ -556,7 +555,7 @@ export default function ProformaForm({
                             setForm({ ...form, organizingTeam: next });
                           }}
                           placeholder="Dept / Designation"
-                          className="w-full rounded-xl bg-white ring-1 ring-gray-200 px-3 py-2 text-sm"
+                          className="w-full rounded-[6px] bg-white border border-[#EAEAEA] px-3 py-2 text-sm"
                         />
                       </div>
                     </div>
@@ -584,16 +583,16 @@ export default function ProformaForm({
                           ],
                         }))
                       }
-                      className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700 cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#787774] hover:text-[#111111] cursor-pointer"
                     >
-                      <Plus className="w-3.5 h-3.5" /> Add Speaker
+                      <IconPlus className="w-3.5 h-3.5" /> Add Speaker
                     </button>
                   </div>
 
                   {form.resourcePersons.map((rp, idx) => (
                     <div
                       key={idx}
-                      className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center bg-gray-50/80 rounded-2xl p-3.5"
+                      className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center bg-[#F7F6F3] rounded-[8px] p-3.5"
                     >
                       <input
                         type="text"
@@ -604,7 +603,7 @@ export default function ProformaForm({
                           setForm({ ...form, resourcePersons: next });
                         }}
                         placeholder="Name"
-                        className="sm:col-span-3 rounded-xl bg-white ring-1 ring-gray-200 px-3 py-2 text-sm"
+                        className="sm:col-span-3 rounded-[6px] bg-white border border-[#EAEAEA] px-3 py-2 text-sm"
                       />
                       <input
                         type="text"
@@ -618,7 +617,7 @@ export default function ProformaForm({
                           setForm({ ...form, resourcePersons: next });
                         }}
                         placeholder="Designation & Org"
-                        className="sm:col-span-4 rounded-xl bg-white ring-1 ring-gray-200 px-3 py-2 text-sm"
+                        className="sm:col-span-4 rounded-[6px] bg-white border border-[#EAEAEA] px-3 py-2 text-sm"
                       />
                       <input
                         type="text"
@@ -629,7 +628,7 @@ export default function ProformaForm({
                           setForm({ ...form, resourcePersons: next });
                         }}
                         placeholder="Role"
-                        className="sm:col-span-2 rounded-xl bg-white ring-1 ring-gray-200 px-3 py-2 text-sm"
+                        className="sm:col-span-2 rounded-[6px] bg-white border border-[#EAEAEA] px-3 py-2 text-sm"
                       />
                       <input
                         type="text"
@@ -643,7 +642,7 @@ export default function ProformaForm({
                           setForm({ ...form, resourcePersons: next });
                         }}
                         placeholder="Contact / Email"
-                        className="sm:col-span-2 rounded-xl bg-white ring-1 ring-gray-200 px-3 py-2 text-sm"
+                        className="sm:col-span-2 rounded-[6px] bg-white border border-[#EAEAEA] px-3 py-2 text-sm"
                       />
                       <div className="sm:col-span-1 flex justify-end">
                         {form.resourcePersons.length > 1 && (
@@ -659,7 +658,7 @@ export default function ProformaForm({
                             }
                             className="p-1.5 text-gray-400 hover:text-rose-600 cursor-pointer"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <IconTrash className="w-4 h-4" />
                           </button>
                         )}
                       </div>
@@ -673,7 +672,7 @@ export default function ProformaForm({
             {step === 3 && (
               <div className="space-y-6">
                 <div>
-                  <div className="text-xs font-medium text-indigo-600">
+                  <div className="text-xs font-medium text-[#787774]">
                     Step 3 of 5 • Section 3
                   </div>
                   <h2 className="text-xl font-semibold text-gray-900 mt-0.5">
@@ -756,7 +755,7 @@ export default function ProformaForm({
             {step === 4 && (
               <div className="space-y-8">
                 <div>
-                  <div className="text-xs font-medium text-indigo-600">
+                  <div className="text-xs font-medium text-[#787774]">
                     Step 4 of 5 • Sections 4 &amp; 6
                   </div>
                   <h2 className="text-xl font-semibold text-gray-900 mt-0.5">
@@ -787,16 +786,16 @@ export default function ProformaForm({
                           ],
                         }))
                       }
-                      className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700 cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#787774] hover:text-[#111111] cursor-pointer"
                     >
-                      <Plus className="w-3.5 h-3.5" /> Add Row
+                      <IconPlus className="w-3.5 h-3.5" /> Add Row
                     </button>
                   </div>
 
                   {form.budgetItems.map((item, idx) => (
                     <div
                       key={idx}
-                      className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center bg-gray-50/80 rounded-2xl p-3.5"
+                      className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center bg-[#F7F6F3] rounded-[8px] p-3.5"
                     >
                       <input
                         type="text"
@@ -807,7 +806,7 @@ export default function ProformaForm({
                           setForm({ ...form, budgetItems: next });
                         }}
                         placeholder="Budget Head"
-                        className="sm:col-span-4 rounded-xl bg-white ring-1 ring-gray-200 px-3 py-2 text-sm"
+                        className="sm:col-span-4 rounded-[6px] bg-white border border-[#EAEAEA] px-3 py-2 text-sm"
                       />
                       <input
                         type="text"
@@ -821,7 +820,7 @@ export default function ProformaForm({
                           setForm({ ...form, budgetItems: next });
                         }}
                         placeholder="Amount (Rs.)"
-                        className="sm:col-span-2 rounded-xl bg-white ring-1 ring-gray-200 px-3 py-2 text-sm"
+                        className="sm:col-span-2 rounded-[6px] bg-white border border-[#EAEAEA] px-3 py-2 text-sm"
                       />
                       <input
                         type="text"
@@ -835,7 +834,7 @@ export default function ProformaForm({
                           setForm({ ...form, budgetItems: next });
                         }}
                         placeholder="Source of Funding"
-                        className="sm:col-span-3 rounded-xl bg-white ring-1 ring-gray-200 px-3 py-2 text-sm"
+                        className="sm:col-span-3 rounded-[6px] bg-white border border-[#EAEAEA] px-3 py-2 text-sm"
                       />
                       <input
                         type="text"
@@ -846,7 +845,7 @@ export default function ProformaForm({
                           setForm({ ...form, budgetItems: next });
                         }}
                         placeholder="Remarks"
-                        className="sm:col-span-2 rounded-xl bg-white ring-1 ring-gray-200 px-3 py-2 text-sm"
+                        className="sm:col-span-2 rounded-[6px] bg-white border border-[#EAEAEA] px-3 py-2 text-sm"
                       />
                       <div className="sm:col-span-1 flex justify-end">
                         {form.budgetItems.length > 1 && (
@@ -862,7 +861,7 @@ export default function ProformaForm({
                             }
                             className="p-1.5 text-gray-400 hover:text-rose-600 cursor-pointer"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <IconTrash className="w-4 h-4" />
                           </button>
                         )}
                       </div>
@@ -905,7 +904,7 @@ export default function ProformaForm({
                               onClick={() => toggleCollaboration(opt)}
                               className={`px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer transition ${
                                 selected
-                                  ? 'bg-gray-900 text-white'
+                                  ? 'bg-[#111111] text-white'
                                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200/70'
                               }`}
                             >
@@ -938,7 +937,7 @@ export default function ProformaForm({
             {step === 5 && (
               <div className="space-y-8">
                 <div>
-                  <div className="text-xs font-medium text-indigo-600">
+                  <div className="text-xs font-medium text-[#787774]">
                     Step 5 of 5 • Sections 7, 8 &amp; Declaration
                   </div>
                   <h2 className="text-xl font-semibold text-gray-900 mt-0.5">
@@ -954,7 +953,7 @@ export default function ProformaForm({
                   {form.documentationChecklist.map((doc, idx) => (
                     <div
                       key={idx}
-                      className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 bg-gray-50/80 rounded-2xl p-3.5"
+                      className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 bg-[#F7F6F3] rounded-[8px] p-3.5"
                     >
                       <div className="text-xs font-medium text-gray-800 sm:w-5/12">
                         {doc.document}
@@ -990,7 +989,7 @@ export default function ProformaForm({
                           setForm({ ...form, documentationChecklist: next });
                         }}
                         placeholder="Remarks"
-                        className="w-full sm:w-5/12 rounded-xl bg-white ring-1 ring-gray-200 px-3 py-1.5 text-xs"
+                        className="w-full sm:w-5/12 rounded-[6px] bg-white border border-[#EAEAEA] px-3 py-1.5 text-xs"
                       />
                     </div>
                   ))}
@@ -1004,7 +1003,7 @@ export default function ProformaForm({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className={labelClass}>Venue Required</label>
-                      <div className="inline-flex p-1 bg-gray-100 rounded-xl gap-1">
+                      <div className="inline-flex p-1 bg-gray-100 rounded-[6px] gap-1">
                         {(['Yes', 'No'] as const).map((v) => (
                           <button
                             key={v}
@@ -1149,9 +1148,9 @@ export default function ProformaForm({
                 type="button"
                 disabled={step === 1}
                 onClick={() => setStep((s) => Math.max(1, s - 1))}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-600 hover:text-gray-900 disabled:opacity-30 px-4 py-2 rounded-xl ring-1 ring-black/[0.07] cursor-pointer transition"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-600 hover:text-gray-900 disabled:opacity-30 px-4 py-2 rounded-[6px] border border-[#EAEAEA] cursor-pointer transition"
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
+                <IconArrowLeft className="w-3.5 h-3.5" />
                 Previous
               </button>
 
@@ -1159,26 +1158,26 @@ export default function ProformaForm({
                 <button
                   type="button"
                   onClick={() => setStep((s) => Math.min(5, s + 1))}
-                  className="inline-flex items-center gap-1.5 bg-gray-900 hover:bg-gray-800 text-white text-xs font-medium px-5 py-2.5 rounded-xl cursor-pointer transition"
+                  className="inline-flex items-center gap-1.5 bg-[#111111] hover:bg-[#2F3437] text-white text-xs font-medium px-5 py-2.5 rounded-[6px] cursor-pointer transition"
                 >
                   Continue
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <IconArrowRight className="w-3.5 h-3.5" />
                 </button>
               ) : (
                 <button
                   type="button"
                   disabled={submitting}
                   onClick={() => void handleSubmit()}
-                  className="inline-flex items-center gap-2 bg-gray-900 hover:bg-gray-800 disabled:opacity-50 text-white text-sm font-medium px-6 py-2.5 rounded-xl cursor-pointer transition"
+                  className="inline-flex items-center gap-2 bg-[#111111] hover:bg-[#2F3437] disabled:opacity-50 text-white text-sm font-medium px-6 py-2.5 rounded-[6px] cursor-pointer transition"
                 >
                   {isRejected ? (
                     <>
-                      <RotateCcw className="w-4 h-4" />
+                      <IconRotateCcw className="w-4 h-4" />
                       {submitting ? 'Reapplying...' : 'Save & Reapply to HOS'}
                     </>
                   ) : (
                     <>
-                      <Send className="w-4 h-4" />
+                      <IconArrowRight className="w-4 h-4" />
                       {submitting ? 'Submitting...' : 'Submit for Approval'}
                     </>
                   )}

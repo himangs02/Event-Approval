@@ -1,4 +1,6 @@
-export type Role = 'CONVENER' | 'HOS' | 'IIC' | 'IQAC' | 'PVC' | 'VC';
+export type Role = 'CONVENER' | 'HOS' | 'IIC' | 'IQAC' | 'PVC' | 'VC' | 'ADMIN';
+
+export type ApprovalRole = 'HOS' | 'IIC' | 'IQAC' | 'PVC' | 'VC';
 
 export type EventStatus =
   | 'PENDING_HOS'
@@ -16,6 +18,15 @@ export interface User {
   role: Role;
   designation: string;
   department: string;
+}
+
+export interface SmtpSettings {
+  host: string;
+  port: number;
+  secure: boolean;
+  user: string;
+  pass: string;
+  fromEmail: string;
 }
 
 export interface OrganizingTeamMember {
@@ -101,7 +112,7 @@ export interface ProformaData {
 }
 
 export interface StageApproval {
-  role: Exclude<Role, 'CONVENER'>;
+  role: ApprovalRole;
   status: 'PENDING' | 'APPROVED' | 'REJECTED';
   reviewerName: string | null;
   remark: string | null;
@@ -130,7 +141,7 @@ export interface EventRecord {
   rejectedRemark: string | null;
   hosApproved: boolean;
   proforma: ProformaData;
-  stages: Record<Exclude<Role, 'CONVENER'>, StageApproval>;
+  stages: Record<ApprovalRole, StageApproval>;
   history: ApprovalHistoryEntry[];
   createdAt: string;
   updatedAt: string;

@@ -23,7 +23,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const userWithHash = getUserByEmail(email);
+    const userWithHash = await getUserByEmail(email);
     if (!userWithHash || !verifyPassword(password, userWithHash.passwordHash)) {
       return NextResponse.json(
         { error: 'Invalid email or password.' },

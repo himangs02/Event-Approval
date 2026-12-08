@@ -19,7 +19,7 @@ export async function GET(
     return NextResponse.json({ error: 'Invalid event ID' }, { status: 400 });
   }
 
-  const event = getEventById(eventId);
+  const event = await getEventById(eventId);
   if (!event) {
     return NextResponse.json({ error: 'Event not found' }, { status: 404 });
   }
@@ -42,7 +42,7 @@ export async function PUT(
     return NextResponse.json({ error: 'Invalid event ID' }, { status: 400 });
   }
 
-  const existing = getEventById(eventId);
+  const existing = await getEventById(eventId);
   if (!existing) {
     return NextResponse.json({ error: 'Event not found' }, { status: 404 });
   }
@@ -78,7 +78,7 @@ export async function PUT(
       );
     }
 
-    const updated = updateAndReapplyEvent(
+    const updated = await updateAndReapplyEvent(
       eventId,
       user,
       proforma,

@@ -1,189 +1,395 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ArrowRight, Lock, Mail, Sparkles } from 'lucide-react';
+import Link from 'next/link';
 import type { User } from '@/lib/types';
-import { ROLE_META } from '@/lib/workflow';
+import { IconArrowLeft, IconArrowRight, IconLock, IconMail } from './Icons';
 
 interface LoginViewProps {
-  accounts: User[];
   onLoggedIn: (user: User) => void;
+  heading?: string;
+  subheading?: string;
+  showAdminLink?: boolean;
 }
 
-export default function LoginView({ accounts, onLoggedIn }: LoginViewProps) {
+type AuthMode = 'SIGN_IN' | 'FORGOT_REQUEST' | 'FORGOT_VERIFY';
+
+const inputClass =
+  'w-full rounded-[6px] bg-[#FFFFFF] border border-[#EAEAEA] pl-9 pr-3.5 py-2.5 text-sm text-[#111111] placeholder:text-[#A3A29E] focus:outline-none focus:border-[#111111] transition-colors';
+
+export default function LoginView({
+  onLoggedIn,
+  heading = 'Sign in',
+  subheading = 'Enter your university credentials to submit or review event proformas.',
+  showAdminLink = true,
+}: LoginViewProps) {
+  const [mode, setMode] = useState<AuthMode>('SIGN_IN');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [otp, setOtp] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [activeEmail, setActiveEmail] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
-  const performLogin = async (loginEmail: string, loginPassword: string) => {
+  const handleSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
     setError(null);
+    setNotice(null);
     setLoading(true);
-    setActiveEmail(loginEmail);
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: loginEmail, password: loginPassword }),
+        body: JSON.stringify({ email, password }),
       });
       const data = (await res.json()) as { user?: User; error?: string };
       if (!res.ok || !data.user) {
-        setError(data.error || 'Login failed.');
+        setError(data.error || 'Invalid email or password.');
         return;
       }
       onLoggedIn(data.user);
     } catch {
-      setError('Network error while signing in.');
+      setError('Connection failed. Please try again.');
     } finally {
       setLoading(false);
-      setActiveEmail(null);
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleRequestOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    void performLogin(email, password);
+    setError(null);
+    setNotice(null);
+    setLoading(true);
+    try {
+      const res = await fetch('/api/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = (await res.json()) as { ok?: boolean; message?: string; error?: string };
+      if (!res.ok) {
+        setError(data.error || 'Unable to send verification code.');
+        return;
+      }
+      setNotice(data.message || 'Verification code sent to your email.');
+      setMode('FORGOT_VERIFY');
+    } catch {
+      setError('Connection failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setNotice(null);
+
+    if (newPassword !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await fetch('/api/auth/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, otp, newPassword }),
+      });
+      const data = (await res.json()) as { ok?: boolean; message?: string; error?: string };
+      if (!res.ok) {
+        setError(data.error || 'Unable to reset password.');
+        return;
+      }
+      setPassword('');
+      setOtp('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setNotice(data.message || 'Password updated. Sign in with your new password.');
+      setMode('SIGN_IN');
+    } catch {
+      setError('Connection failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-[#f6f7f9] flex items-center justify-center p-4 sm:p-8">
-      <div className="w-full max-w-4xl bg-white rounded-3xl shadow-[0_12px_48px_-12px_rgba(17,24,39,0.08)] ring-1 ring-black/[0.05] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-        {/* Left: Calm Editorial Sign In */}
-        <div className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center gap-3 mb-10">
-              <div className="w-10 h-10 rounded-xl bg-gray-900 text-amber-300 flex items-center justify-center font-bold text-sm tracking-tight">
-                GU
-              </div>
-              <div>
-                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-700">
-                  Geeta University
-                </div>
-                <div className="text-sm font-semibold text-gray-900">
-                  Event Approval Proforma
-                </div>
-              </div>
-            </div>
-
-            <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">
-              Sign in to your portal
-            </h1>
-            <p className="text-sm text-gray-500 mt-1.5 mb-8">
-              Submit event proformas or review pending approvals from your desk.
-            </p>
-
-            {error && (
-              <div className="mb-5 bg-rose-50 text-rose-700 text-xs font-medium rounded-xl px-4 py-3 ring-1 ring-rose-200/60">
-                {error}
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1.5">
-                  University Email
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@geeta.edu.in"
-                    className="w-full rounded-xl bg-gray-50/80 ring-1 ring-gray-200 pl-10 pr-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gray-900 transition"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1.5">
-                  Password
-                </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full rounded-xl bg-gray-50/80 ring-1 ring-gray-200 pl-10 pr-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gray-900 transition"
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full inline-flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 disabled:opacity-50 text-white text-sm font-medium py-2.5 rounded-xl transition cursor-pointer mt-2"
-              >
-                {loading && !activeEmail ? 'Signing in...' : 'Continue'}
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </form>
+    <div className="min-h-dvh bg-[#FBFBFA] flex flex-col justify-between px-4 py-8 sm:px-8">
+      <div className="max-w-md w-full mx-auto flex items-center justify-between pt-2">
+        <Link href="/" className="flex items-center gap-3 group">
+          <div className="w-8 h-8 rounded-[6px] bg-[#111111] text-[#FFFFFF] flex items-center justify-center font-mono text-xs font-semibold tracking-tight">
+            GU
           </div>
-
-          <p className="mt-10 text-[11px] text-gray-400">
-            Convener → HOS → IIC → IQAC → PVC → VC
-          </p>
-        </div>
-
-        {/* Right: Clean Role Switcher */}
-        <div className="lg:col-span-6 bg-[#fafbfc] border-t lg:border-t-0 lg:border-l border-gray-100 p-8 sm:p-10 flex flex-col justify-between">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full mb-3">
-              <Sparkles className="w-3 h-3" />
-              Quick Role Access
+            <div className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#787774]">
+              Geeta University
             </div>
-            <h2 className="text-base font-semibold text-gray-900">
-              Choose an authority account
-            </h2>
-            <p className="text-xs text-gray-500 mt-1 mb-5">
-              Password for all demo accounts is{' '}
-              <span className="font-mono text-gray-700 bg-gray-200/60 px-1.5 py-0.5 rounded">
-                pass123
-              </span>
-            </p>
-
-            <div className="space-y-2">
-              {accounts.map((acc) => {
-                const isThisLoading = loading && activeEmail === acc.email;
-                return (
-                  <button
-                    key={acc.id}
-                    type="button"
-                    disabled={loading}
-                    onClick={() => void performLogin(acc.email, 'pass123')}
-                    className="w-full text-left bg-white hover:bg-gray-50/80 ring-1 ring-black/[0.06] hover:ring-gray-300 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 transition cursor-pointer group"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-8 h-8 rounded-full bg-gray-900 text-white text-xs font-semibold flex items-center justify-center shrink-0">
-                        {ROLE_META[acc.role].shortLabel.slice(0, 2).toUpperCase()}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium text-gray-900 truncate">
-                            {isThisLoading ? 'Signing in...' : acc.name}
-                          </span>
-                          <span className="text-[10px] font-semibold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full shrink-0">
-                            {ROLE_META[acc.role].shortLabel}
-                          </span>
-                        </div>
-                        <div className="text-xs text-gray-400 truncate">
-                          {acc.email}
-                        </div>
-                      </div>
-                    </div>
-                    <ArrowRight className="w-4 h-4 text-gray-300 group-hover:text-gray-700 group-hover:translate-x-0.5 transition shrink-0" />
-                  </button>
-                );
-              })}
+            <div className="text-xs font-semibold text-[#111111]">
+              Event Approval Portal
             </div>
           </div>
-        </div>
+        </Link>
+
+        {showAdminLink && (
+          <Link
+            href="/admin"
+            className="text-xs font-medium text-[#787774] hover:text-[#111111] transition-colors"
+          >
+            Admin Portal
+          </Link>
+        )}
       </div>
+
+      <main className="w-full max-w-md mx-auto my-auto py-10 animate-enter">
+        <div className="bg-[#FFFFFF] border border-[#EAEAEA] rounded-[10px] p-7 sm:p-9">
+          {mode === 'SIGN_IN' && (
+            <>
+              <h1 className="font-editorial text-3xl text-[#111111] font-medium">
+                {heading}
+              </h1>
+              <p className="text-sm text-[#787774] mt-2 mb-7 leading-relaxed">
+                {subheading}
+              </p>
+
+              {error && (
+                <div className="mb-5 bg-[#FDEBEC] border border-[#F6D2D4] text-[#9F2F2D] text-xs font-medium rounded-[6px] px-3.5 py-2.5">
+                  {error}
+                </div>
+              )}
+
+              {notice && (
+                <div className="mb-5 bg-[#EDF3EC] border border-[#D4E5D2] text-[#346538] text-xs font-medium rounded-[6px] px-3.5 py-2.5">
+                  {notice}
+                </div>
+              )}
+
+              <form onSubmit={handleSignIn} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-medium text-[#2F3437] mb-1.5">
+                    University email
+                  </label>
+                  <div className="relative">
+                    <IconMail className="w-4 h-4 text-[#787774] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="name@geeta.edu.in"
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-medium text-[#2F3437]">
+                      Password
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setError(null);
+                        setNotice(null);
+                        setMode('FORGOT_REQUEST');
+                      }}
+                      className="text-xs font-medium text-[#787774] hover:text-[#111111] transition-colors cursor-pointer"
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
+                  <div className="relative">
+                    <IconLock className="w-4 h-4 text-[#787774] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="password"
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Enter your password"
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#111111] hover:bg-[#2F3437] active:scale-[0.98] disabled:opacity-50 text-[#FFFFFF] text-sm font-medium py-2.5 rounded-[6px] transition cursor-pointer mt-2"
+                >
+                  {loading ? 'Signing in...' : 'Continue'}
+                  <IconArrowRight className="w-4 h-4" />
+                </button>
+              </form>
+            </>
+          )}
+
+          {mode === 'FORGOT_REQUEST' && (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  setNotice(null);
+                  setMode('SIGN_IN');
+                }}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#787774] hover:text-[#111111] mb-5 cursor-pointer transition-colors"
+              >
+                <IconArrowLeft className="w-3.5 h-3.5" />
+                Back to sign in
+              </button>
+
+              <h1 className="font-editorial text-3xl text-[#111111] font-medium">
+                Reset password
+              </h1>
+              <p className="text-sm text-[#787774] mt-2 mb-7 leading-relaxed">
+                Enter your registered university email. We will send a 6-digit OTP via SMTP.
+              </p>
+
+              {error && (
+                <div className="mb-5 bg-[#FDEBEC] border border-[#F6D2D4] text-[#9F2F2D] text-xs font-medium rounded-[6px] px-3.5 py-2.5">
+                  {error}
+                </div>
+              )}
+
+              <form onSubmit={handleRequestOtp} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-medium text-[#2F3437] mb-1.5">
+                    University email
+                  </label>
+                  <div className="relative">
+                    <IconMail className="w-4 h-4 text-[#787774] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="name@geeta.edu.in"
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#111111] hover:bg-[#2F3437] active:scale-[0.98] disabled:opacity-50 text-[#FFFFFF] text-sm font-medium py-2.5 rounded-[6px] transition cursor-pointer"
+                >
+                  {loading ? 'Sending OTP...' : 'Send verification code'}
+                  <IconArrowRight className="w-4 h-4" />
+                </button>
+              </form>
+            </>
+          )}
+
+          {mode === 'FORGOT_VERIFY' && (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  setNotice(null);
+                  setMode('FORGOT_REQUEST');
+                }}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#787774] hover:text-[#111111] mb-5 cursor-pointer transition-colors"
+              >
+                <IconArrowLeft className="w-3.5 h-3.5" />
+                Change email
+              </button>
+
+              <h1 className="font-editorial text-3xl text-[#111111] font-medium">
+                Verify OTP
+              </h1>
+              <p className="text-sm text-[#787774] mt-2 mb-6 leading-relaxed">
+                Enter the 6-digit code sent to <span className="text-[#111111] font-medium">{email}</span> and choose a new password.
+              </p>
+
+              {error && (
+                <div className="mb-5 bg-[#FDEBEC] border border-[#F6D2D4] text-[#9F2F2D] text-xs font-medium rounded-[6px] px-3.5 py-2.5">
+                  {error}
+                </div>
+              )}
+
+              {notice && (
+                <div className="mb-5 bg-[#EDF3EC] border border-[#D4E5D2] text-[#346538] text-xs font-medium rounded-[6px] px-3.5 py-2.5">
+                  {notice}
+                </div>
+              )}
+
+              <form onSubmit={handleResetPassword} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-medium text-[#2F3437] mb-1.5">
+                    6-digit verification code
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    required
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="000000"
+                    className="w-full rounded-[6px] bg-[#FFFFFF] border border-[#EAEAEA] px-3.5 py-2.5 text-center font-mono text-base tracking-[0.3em] text-[#111111] placeholder:text-[#D1D0CC] focus:outline-none focus:border-[#111111] transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#2F3437] mb-1.5">
+                    New password
+                  </label>
+                  <div className="relative">
+                    <IconLock className="w-4 h-4 text-[#787774] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="Minimum 6 characters"
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#2F3437] mb-1.5">
+                    Confirm password
+                  </label>
+                  <div className="relative">
+                    <IconLock className="w-4 h-4 text-[#787774] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Re-enter new password"
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#111111] hover:bg-[#2F3437] active:scale-[0.98] disabled:opacity-50 text-[#FFFFFF] text-sm font-medium py-2.5 rounded-[6px] transition cursor-pointer"
+                >
+                  {loading ? 'Updating password...' : 'Reset password'}
+                  <IconArrowRight className="w-4 h-4" />
+                </button>
+              </form>
+            </>
+          )}
+        </div>
+      </main>
+
+      <footer className="max-w-md w-full mx-auto pb-2 flex items-center justify-between text-[11px] text-[#787774]">
+        <span>Convener → HOS → IIC → IQAC → PVC → VC</span>
+        <span>Geeta University</span>
+      </footer>
     </div>
   );
 }

@@ -25,7 +25,7 @@ export async function POST(
     return NextResponse.json({ error: 'Invalid event ID' }, { status: 400 });
   }
 
-  const existing = getEventById(eventId);
+  const existing = await getEventById(eventId);
   if (!existing) {
     return NextResponse.json({ error: 'Event not found' }, { status: 404 });
   }
@@ -72,7 +72,7 @@ export async function POST(
       );
     }
 
-    const updated = recordApprovalDecision(eventId, user, decision, remark, nextStatus);
+    const updated = await recordApprovalDecision(eventId, user, decision, remark, nextStatus);
     return NextResponse.json({ event: updated });
   } catch (err) {
     console.error('Decision error:', err);

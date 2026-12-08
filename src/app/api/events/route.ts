@@ -9,7 +9,7 @@ export async function GET() {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const events = listEvents();
+  const events = await listEvents();
   return NextResponse.json({ events });
 }
 
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const created = createEvent(user, proforma);
+    const created = await createEvent(user, proforma);
     return NextResponse.json({ event: created }, { status: 201 });
   } catch (err) {
     console.error('Create event error:', err);

@@ -15,7 +15,6 @@ type Screen =
 
 export default function HomePage() {
   const [user, setUser] = useState<User | null>(null);
-  const [accounts, setAccounts] = useState<User[]>([]);
   const [events, setEvents] = useState<EventRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [screen, setScreen] = useState<Screen>({ kind: 'LIST' });
@@ -35,10 +34,8 @@ export default function HomePage() {
         const res = await fetch('/api/auth/me', { cache: 'no-store' });
         const data = (await res.json()) as {
           user: User | null;
-          accounts: User[];
         };
         if (!active) return;
-        setAccounts(data.accounts || []);
         setUser(data.user);
         if (data.user) {
           await fetchEvents();
@@ -79,14 +76,14 @@ export default function HomePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-100 flex items-center justify-center text-sm font-medium text-slate-600">
+      <div className="min-h-dvh bg-[#FBFBFA] flex items-center justify-center text-xs font-medium text-[#787774]">
         Loading Geeta University Event Approval Portal...
       </div>
     );
   }
 
   if (!user) {
-    return <LoginView accounts={accounts} onLoggedIn={handleLoggedIn} />;
+    return <LoginView onLoggedIn={handleLoggedIn} />;
   }
 
   if (screen.kind === 'CREATE') {
