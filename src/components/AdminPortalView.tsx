@@ -280,7 +280,7 @@ export default function AdminPortalView({
   ];
 
   return (
-    <div className="min-h-dvh bg-[#FBFBFA]">
+    <div className="min-h-dvh bg-[#FBFBFA] flex flex-col">
       <PortalNavbar
         user={currentUser}
         subtitle="Admin Portal"
@@ -288,7 +288,7 @@ export default function AdminPortalView({
         onLogout={onLogout}
       />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-8 py-12 space-y-8 animate-enter">
+      <main className="flex-1 flex flex-col w-full px-4 sm:px-8 lg:px-10 py-8 space-y-6 animate-enter">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#787774] mb-1.5">
@@ -759,6 +759,11 @@ export default function AdminPortalView({
           </form>
         )}
       </main>
+
+      <footer className="mt-auto border-t border-[#EAEAEA] bg-[#FFFFFF] px-4 sm:px-8 lg:px-10 py-3.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#787774]">
+        <span>Geeta University • Administration</span>
+        <span>Encrypted with AES-256-GCM</span>
+      </footer>
     </div>
   );
 }

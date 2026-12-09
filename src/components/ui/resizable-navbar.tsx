@@ -100,10 +100,10 @@ export const NavBody = ({ children, className, visible }: NavBodyProps) => {
         minWidth: "760px",
       }}
       className={cn(
-        "relative z-[60] mx-auto hidden w-full max-w-6xl flex-row items-center justify-between self-start border px-4 sm:px-6 py-2.5 lg:flex transition-colors",
+        "relative z-[60] mx-auto hidden w-full flex-row items-center justify-between self-start border px-4 sm:px-8 lg:px-10 py-2.5 lg:flex transition-colors",
         visible
           ? "rounded-[8px] border-[#EAEAEA] bg-[#FFFFFF]/90"
-          : "rounded-none border-x-0 border-t-0 border-b-[#EAEAEA] bg-[#FBFBFA]/90",
+          : "max-w-none rounded-none border-x-0 border-t-0 border-b-[#EAEAEA] bg-[#FBFBFA]/90",
         className
       )}
     >

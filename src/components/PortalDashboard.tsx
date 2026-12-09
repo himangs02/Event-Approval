@@ -119,7 +119,7 @@ export default function PortalDashboard({
   ];
 
   return (
-    <div className="min-h-dvh bg-[#FBFBFA]">
+    <div className="min-h-dvh bg-[#FBFBFA] flex flex-col">
       <PortalNavbar
         user={user}
         subtitle="Event Approval"
@@ -139,7 +139,7 @@ export default function PortalDashboard({
         }
       />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-8 py-12 space-y-10 animate-enter">
+      <main className="flex-1 flex flex-col w-full px-4 sm:px-8 lg:px-10 py-8 space-y-6 animate-enter">
         {/* Editorial Header */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -260,17 +260,82 @@ export default function PortalDashboard({
 
         {/* Event List */}
         {filteredEvents.length === 0 ? (
-          <div className="bg-[#FFFFFF] rounded-[8px] border border-[#EAEAEA] p-16 text-center">
-            <IconFileText className="w-7 h-7 text-[#C4C3BF] mx-auto mb-3" />
-            <div className="text-sm font-medium text-[#111111]">
-              No proposals in this view
+          <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div className="lg:col-span-8 bg-[#FFFFFF] rounded-[8px] border border-[#EAEAEA] p-10 sm:p-14 flex flex-col items-center justify-center text-center min-h-[280px]">
+              <IconFileText className="w-8 h-8 text-[#C4C3BF] mb-3" />
+              <div className="text-base font-medium text-[#111111]">
+                No proposals in this view
+              </div>
+              <p className="text-xs text-[#787774] mt-1.5 max-w-sm">
+                {activeTab !== 'ALL' || searchQuery.trim()
+                  ? 'No proposals match the selected filter or search query.'
+                  : user.role === 'CONVENER'
+                  ? 'Start by submitting a new Event Approval Proforma for HOS review.'
+                  : 'Proposals submitted by conveners will appear here for review.'}
+              </p>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                {(activeTab !== 'ALL' || searchQuery.trim()) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('ALL');
+                      setSearchQuery('');
+                    }}
+                    className="px-3.5 py-2 rounded-[6px] border border-[#EAEAEA] bg-[#FFFFFF] hover:bg-[#F7F6F3] text-xs font-medium text-[#111111] cursor-pointer transition-colors"
+                  >
+                    Show all proposals
+                  </button>
+                )}
+                {user.role === 'CONVENER' && (
+                  <button
+                    type="button"
+                    onClick={onCreateNew}
+                    className="inline-flex items-center gap-1.5 bg-[#111111] hover:bg-[#2F3437] text-[#FFFFFF] text-xs font-medium px-4 py-2 rounded-[6px] cursor-pointer transition-colors"
+                  >
+                    <IconPlus className="w-3.5 h-3.5" />
+                    New event proforma
+                  </button>
+                )}
+              </div>
             </div>
-            <p className="text-xs text-[#787774] mt-1">
-              Adjust your filter or create a new event proforma.
-            </p>
+
+            <div className="lg:col-span-4 bg-[#FFFFFF] rounded-[8px] border border-[#EAEAEA] p-6 sm:p-7 flex flex-col justify-between space-y-5">
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#787774]">
+                  Approval Pipeline
+                </div>
+                <h2 className="font-editorial text-xl font-medium text-[#111111] mt-1">
+                  Five-stage sign-off
+                </h2>
+                <p className="text-xs text-[#787774] mt-1 leading-relaxed">
+                  Every event proforma moves sequentially through five institutional reviews.
+                </p>
+              </div>
+
+              <div className="space-y-2.5">
+                {APPROVAL_ROLES.map((roleKey, idx) => (
+                  <div
+                    key={roleKey}
+                    className="flex items-center justify-between gap-3 py-2 border-b border-[#EAEAEA] last:border-b-0"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-mono text-[11px] text-[#787774] w-4">
+                        0{idx + 1}
+                      </span>
+                      <span className="text-xs font-medium text-[#111111]">
+                        {ROLE_META[roleKey].label}
+                      </span>
+                    </div>
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#787774]">
+                      {ROLE_META[roleKey].shortLabel}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="flex-1 space-y-3">
             {filteredEvents.map((ev) => {
               const statusMeta = STATUS_META[ev.status];
               const canReview = canRoleReviewEvent(ev, user.role);
@@ -408,6 +473,11 @@ export default function PortalDashboard({
           </div>
         )}
       </main>
+
+      <footer className="mt-auto border-t border-[#EAEAEA] bg-[#FFFFFF] px-4 sm:px-8 lg:px-10 py-3.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#787774]">
+        <span>Geeta University • Event Approval Proforma Portal</span>
+        <span>Convener → HOS → IIC → IQAC → PVC → VC</span>
+      </footer>
     </div>
   );
 }

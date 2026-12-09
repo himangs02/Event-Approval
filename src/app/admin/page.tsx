@@ -47,7 +47,6 @@ export default function AdminPage() {
         onLoggedIn={(u) => setUser(u)}
         heading="Admin Portal"
         subheading="Sign in with an administrator account to manage heads, reset passwords, and configure SMTP."
-        showAdminLink={false}
       />
     );
   }

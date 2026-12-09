@@ -117,8 +117,8 @@ export default function ProformaDetailView({
   const p = event.proforma;
 
   return (
-    <div className="min-h-dvh bg-[#FBFBFA] py-8 px-4 sm:px-8 print:bg-white print:p-0">
-      <div className="max-w-6xl mx-auto space-y-6 animate-enter">
+    <div className="min-h-dvh bg-[#FBFBFA] py-8 px-4 sm:px-8 lg:px-10 print:bg-white print:p-0">
+      <div className="w-full space-y-6 animate-enter">
         {/* Top Action Bar */}
         <div className="print:hidden flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">

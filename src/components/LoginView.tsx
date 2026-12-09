@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { motion } from 'motion/react';
 import type { User } from '@/lib/types';
 import { IconArrowLeft, IconArrowRight, IconLock, IconMail } from './Icons';
 
@@ -9,7 +10,6 @@ interface LoginViewProps {
   onLoggedIn: (user: User) => void;
   heading?: string;
   subheading?: string;
-  showAdminLink?: boolean;
 }
 
 type AuthMode = 'SIGN_IN' | 'FORGOT_REQUEST' | 'FORGOT_VERIFY';
@@ -17,11 +17,19 @@ type AuthMode = 'SIGN_IN' | 'FORGOT_REQUEST' | 'FORGOT_VERIFY';
 const inputClass =
   'w-full rounded-[6px] bg-[#FFFFFF] border border-[#EAEAEA] pl-9 pr-3.5 py-2.5 text-sm text-[#111111] placeholder:text-[#A3A29E] focus:outline-none focus:border-[#111111] transition-colors';
 
+const WORKFLOW_STAGES = [
+  { step: '01', role: 'Convener', detail: 'Drafts & submits event proforma' },
+  { step: '02', role: 'HOS', detail: 'Head of School endorsement' },
+  { step: '03', role: 'IIC', detail: 'Innovation Council review' },
+  { step: '04', role: 'IQAC', detail: 'Quality assurance check' },
+  { step: '05', role: 'PVC', detail: 'Academic review & approval' },
+  { step: '06', role: 'VC', detail: 'Final institutional sign-off' },
+];
+
 export default function LoginView({
   onLoggedIn,
   heading = 'Sign in',
   subheading = 'Enter your university credentials to submit or review event proformas.',
-  showAdminLink = true,
 }: LoginViewProps) {
   const [mode, setMode] = useState<AuthMode>('SIGN_IN');
   const [email, setEmail] = useState('');
@@ -32,6 +40,16 @@ export default function LoginView({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [activeStage, setActiveStage] = useState(0);
+  const [hoveredStage, setHoveredStage] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (hoveredStage !== null) return;
+    const timer = setInterval(() => {
+      setActiveStage((prev) => (prev + 1) % WORKFLOW_STAGES.length);
+    }, 2400);
+    return () => clearInterval(timer);
+  }, [hoveredStage]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,40 +136,171 @@ export default function LoginView({
   };
 
   return (
-    <div className="min-h-dvh bg-[#FBFBFA] flex flex-col justify-between px-4 py-8 sm:px-8">
-      <div className="max-w-md w-full mx-auto flex items-center justify-between pt-2">
-        <Link href="/" className="flex items-center gap-3 group">
-          <div className="w-8 h-8 rounded-[6px] bg-[#111111] text-[#FFFFFF] flex items-center justify-center font-mono text-xs font-semibold tracking-tight">
-            GU
-          </div>
-          <div>
-            <div className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#787774]">
-              Geeta University
-            </div>
-            <div className="text-xs font-semibold text-[#111111]">
-              Event Approval Portal
-            </div>
-          </div>
-        </Link>
+    <div className="min-h-dvh w-full bg-[#FBFBFA] grid grid-cols-1 lg:grid-cols-12">
+      {/* Left Editorial Overview Panel */}
+      <section className="hidden lg:flex lg:col-span-7 flex-col justify-between bg-[#F7F6F3] border-r border-[#EAEAEA] p-10 xl:p-16 relative overflow-hidden">
+        <motion.div
+          aria-hidden="true"
+          animate={{ x: [0, -56], y: [0, -56] }}
+          transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
+          className="pointer-events-none absolute -inset-[56px] opacity-75 bg-[linear-gradient(to_right,#dcdad2_1px,transparent_1px),linear-gradient(to_bottom,#dcdad2_1px,transparent_1px)] bg-[size:56px_56px]"
+        />
+        {/* Continuous horizontal & vertical grid beams */}
+        <motion.div
+          aria-hidden="true"
+          initial={{ x: '-15vw' }}
+          animate={{ x: '65vw' }}
+          transition={{ duration: 5.5, repeat: Infinity, ease: 'linear' }}
+          style={{ top: '168px' }}
+          className="pointer-events-none absolute left-0 h-[1px] w-44 bg-gradient-to-r from-transparent via-[#111111]/40 to-transparent"
+        />
+        <motion.div
+          aria-hidden="true"
+          initial={{ x: '65vw' }}
+          animate={{ x: '-15vw' }}
+          transition={{ duration: 7, repeat: Infinity, ease: 'linear', delay: 1.5 }}
+          style={{ top: '392px' }}
+          className="pointer-events-none absolute left-0 h-[1px] w-52 bg-gradient-to-r from-transparent via-[#111111]/35 to-transparent"
+        />
+        <motion.div
+          aria-hidden="true"
+          initial={{ x: '-15vw' }}
+          animate={{ x: '65vw' }}
+          transition={{ duration: 6.2, repeat: Infinity, ease: 'linear', delay: 3 }}
+          style={{ top: '616px' }}
+          className="pointer-events-none absolute left-0 h-[1px] w-40 bg-gradient-to-r from-transparent via-[#111111]/35 to-transparent"
+        />
+        <motion.div
+          aria-hidden="true"
+          initial={{ y: '-20vh' }}
+          animate={{ y: '110vh' }}
+          transition={{ duration: 6, repeat: Infinity, ease: 'linear', delay: 0.8 }}
+          style={{ left: '168px' }}
+          className="pointer-events-none absolute top-0 w-[1px] h-44 bg-gradient-to-b from-transparent via-[#111111]/40 to-transparent"
+        />
+        <motion.div
+          aria-hidden="true"
+          initial={{ y: '110vh' }}
+          animate={{ y: '-20vh' }}
+          transition={{ duration: 7.5, repeat: Infinity, ease: 'linear', delay: 2.2 }}
+          style={{ left: '448px' }}
+          className="pointer-events-none absolute top-0 w-[1px] h-48 bg-gradient-to-b from-transparent via-[#111111]/35 to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_35%_45%,transparent_35%,#F7F6F3_96%)]"
+        />
 
-        {showAdminLink && (
-          <Link
-            href="/admin"
-            className="text-xs font-medium text-[#787774] hover:text-[#111111] transition-colors"
-          >
-            Admin Portal
+        <div className="relative z-10 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-[6px] bg-[#111111] text-[#FFFFFF] flex items-center justify-center font-mono text-xs font-semibold tracking-tight">
+              GU
+            </div>
+            <div>
+              <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#787774]">
+                Geeta University
+              </div>
+              <div className="text-sm font-semibold text-[#111111]">
+                Event Approval Portal
+              </div>
+            </div>
           </Link>
-        )}
-      </div>
+        </div>
 
-      <main className="w-full max-w-md mx-auto my-auto py-10 animate-enter">
-        <div className="bg-[#FFFFFF] border border-[#EAEAEA] rounded-[10px] p-7 sm:p-9">
+        <div className="relative z-10 space-y-8 my-auto py-10 max-w-2xl">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            className="space-y-3"
+          >
+            <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#787774]">
+              Institutional Governance
+            </div>
+            <h2 className="font-editorial text-4xl xl:text-5xl font-medium text-[#111111] leading-[1.08]">
+              Structured event approval from proposal to final sign-off.
+            </h2>
+            <p className="text-sm text-[#787774] leading-relaxed max-w-xl">
+              Submit event proformas, track multi-stage endorsements, manage revisions, and print official approval dossiers in one place.
+            </p>
+          </motion.div>
+
+          <div
+            onMouseLeave={() => setHoveredStage(null)}
+            className="grid grid-cols-2 xl:grid-cols-3 gap-3"
+          >
+            {WORKFLOW_STAGES.map((stage, idx) => {
+              const isHighlighted =
+                hoveredStage !== null ? hoveredStage === idx : activeStage === idx;
+              return (
+                <motion.div
+                  key={stage.step}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: 0.45,
+                    delay: 0.08 + idx * 0.06,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  whileHover={{ y: -2 }}
+                  onMouseEnter={() => setHoveredStage(idx)}
+                  className={`relative rounded-[8px] border p-4 space-y-1.5 transition-colors duration-300 ${
+                    isHighlighted
+                      ? 'bg-[#FFFFFF] border-[#111111]'
+                      : 'bg-[#FFFFFF]/85 border-[#EAEAEA]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span
+                      className={`font-mono text-[11px] transition-colors ${
+                        isHighlighted ? 'text-[#111111] font-semibold' : 'text-[#787774]'
+                      }`}
+                    >
+                      {stage.step}
+                    </span>
+                    <span className="text-xs font-semibold text-[#111111]">
+                      {stage.role}
+                    </span>
+                  </div>
+                  <div className="text-xs text-[#787774] leading-snug">
+                    {stage.detail}
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="relative z-10 flex items-center justify-between text-[11px] text-[#787774] pt-4 border-t border-[#EAEAEA]">
+          <span>Geeta University • Event Approval Proforma</span>
+          <span>Encrypted Storage</span>
+        </div>
+      </section>
+
+      {/* Right Sign-In Panel */}
+      <section className="lg:col-span-5 bg-[#FFFFFF] flex flex-col justify-between p-6 sm:p-10 xl:p-14">
+        <div className="flex items-center justify-between">
+          <Link href="/" className="flex lg:hidden items-center gap-2.5">
+            <div className="w-8 h-8 rounded-[6px] bg-[#111111] text-[#FFFFFF] flex items-center justify-center font-mono text-xs font-semibold">
+              GU
+            </div>
+            <span className="text-xs font-semibold text-[#111111]">
+              Geeta University
+            </span>
+          </Link>
+
+          <div className="hidden lg:block text-[11px] font-medium uppercase tracking-[0.12em] text-[#787774]">
+            Portal Access
+          </div>
+        </div>
+
+        <main className="w-full max-w-md mx-auto my-auto py-10 animate-enter">
           {mode === 'SIGN_IN' && (
             <>
-              <h1 className="font-editorial text-3xl text-[#111111] font-medium">
+              <h1 className="font-editorial text-3xl sm:text-4xl text-[#111111] font-medium">
                 {heading}
               </h1>
-              <p className="text-sm text-[#787774] mt-2 mb-7 leading-relaxed">
+              <p className="text-sm text-[#787774] mt-2 mb-8 leading-relaxed">
                 {subheading}
               </p>
 
@@ -383,13 +532,13 @@ export default function LoginView({
               </form>
             </>
           )}
-        </div>
-      </main>
+        </main>
 
-      <footer className="max-w-md w-full mx-auto pb-2 flex items-center justify-between text-[11px] text-[#787774]">
-        <span>Convener → HOS → IIC → IQAC → PVC → VC</span>
-        <span>Geeta University</span>
-      </footer>
+        <footer className="flex items-center justify-between text-[11px] text-[#787774] pt-4 border-t border-[#EAEAEA]">
+          <span>Need access? Contact Portal Administrator</span>
+          <span>Geeta University</span>
+        </footer>
+      </section>
     </div>
   );
 }
