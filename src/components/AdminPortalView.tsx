@@ -1,15 +1,14 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import type { Role, User } from '@/lib/types';
 import { ALL_ROLES, ROLE_META } from '@/lib/workflow';
+import PortalNavbar from './PortalNavbar';
+import type { NavItem } from './ui/resizable-navbar';
 import {
-  IconArrowLeft,
   IconCheck,
   IconKey,
   IconLock,
-  IconLogOut,
   IconSearch,
   IconSettings,
   IconTrash,
@@ -253,43 +252,41 @@ export default function AdminPortalView({
     }
   };
 
+  const navItems: NavItem[] = [
+    {
+      name: `Accounts (${users.length})`,
+      link: '#accounts',
+      active: tab === 'ACCOUNTS',
+      onClick: () => {
+        setError(null);
+        setNotice(null);
+        setTab('ACCOUNTS');
+      },
+    },
+    {
+      name: 'SMTP Settings',
+      link: '#smtp',
+      active: tab === 'SMTP',
+      onClick: () => {
+        setError(null);
+        setNotice(null);
+        setTab('SMTP');
+      },
+    },
+    {
+      name: 'Event Portal',
+      link: '/',
+    },
+  ];
+
   return (
     <div className="min-h-dvh bg-[#FBFBFA]">
-      <header className="sticky top-0 z-30 backdrop-blur-sm bg-[#FBFBFA]/90 border-b border-[#EAEAEA]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-[6px] bg-[#111111] text-[#FFFFFF] flex items-center justify-center font-mono font-semibold text-xs">
-              GU
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-sm font-semibold text-[#111111]">
-                Geeta University
-              </span>
-              <span className="hidden sm:inline text-xs text-[#787774]">
-                / Admin Portal
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2F3437] hover:text-[#111111] bg-[#FFFFFF] hover:bg-[#F7F6F3] border border-[#EAEAEA] px-3 py-1.5 rounded-[6px] transition-colors"
-            >
-              <IconArrowLeft className="w-3.5 h-3.5" />
-              Event Portal
-            </Link>
-            <button
-              type="button"
-              onClick={onLogout}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2F3437] hover:text-[#111111] bg-[#FFFFFF] hover:bg-[#F7F6F3] border border-[#EAEAEA] px-3 py-1.5 rounded-[6px] transition-colors cursor-pointer"
-            >
-              <IconLogOut className="w-3.5 h-3.5" />
-              Sign out
-            </button>
-          </div>
-        </div>
-      </header>
+      <PortalNavbar
+        user={currentUser}
+        subtitle="Admin Portal"
+        navItems={navItems}
+        onLogout={onLogout}
+      />
 
       <main className="max-w-6xl mx-auto px-4 sm:px-8 py-12 space-y-8 animate-enter">
         <div className="flex flex-wrap items-end justify-between gap-4">

@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import Link from 'next/link';
 import type { EventRecord, User } from '@/lib/types';
 import {
   APPROVAL_ROLES,
@@ -10,17 +9,17 @@ import {
   canConvenerEditEvent,
   canRoleReviewEvent,
 } from '@/lib/workflow';
+import PortalNavbar from './PortalNavbar';
+import type { NavItem } from './ui/resizable-navbar';
 import {
   IconArrowUpRight,
   IconCalendar,
   IconFileText,
   IconLock,
-  IconLogOut,
   IconMapPin,
   IconPencil,
   IconPlus,
   IconSearch,
-  IconSettings,
 } from './Icons';
 
 interface PortalDashboardProps {
@@ -92,60 +91,53 @@ export default function PortalDashboard({
     );
   }, [activeTab, events, searchQuery, user.role]);
 
+  const navItems: NavItem[] = [
+    {
+      name: 'Proposals',
+      link: '#proposals',
+      active: activeTab === 'ALL',
+      onClick: () => setActiveTab('ALL'),
+    },
+    {
+      name:
+        user.role === 'CONVENER'
+          ? `Revision (${counts.action})`
+          : `Pending (${counts.action})`,
+      link: '#pending',
+      active: activeTab === 'ACTION',
+      onClick: () => setActiveTab('ACTION'),
+    },
+    {
+      name: `Approved (${counts.approved})`,
+      link: '#approved',
+      active: activeTab === 'APPROVED',
+      onClick: () => setActiveTab('APPROVED'),
+    },
+    ...(user.role === 'ADMIN'
+      ? [{ name: 'Admin Portal', link: '/admin' }]
+      : []),
+  ];
+
   return (
     <div className="min-h-dvh bg-[#FBFBFA]">
-      <header className="sticky top-0 z-30 backdrop-blur-sm bg-[#FBFBFA]/90 border-b border-[#EAEAEA]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-[6px] bg-[#111111] text-[#FFFFFF] flex items-center justify-center font-mono font-semibold text-xs">
-              GU
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-sm font-semibold text-[#111111]">
-                Geeta University
-              </span>
-              <span className="hidden sm:inline text-xs text-[#787774]">
-                / Event Approval
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {user.role === 'ADMIN' && (
-              <Link
-                href="/admin"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#111111] bg-[#FFFFFF] hover:bg-[#F7F6F3] border border-[#EAEAEA] px-3 py-1.5 rounded-[6px] transition-colors"
-              >
-                <IconSettings className="w-3.5 h-3.5" />
-                Admin Portal
-              </Link>
-            )}
-
-            <div className="hidden sm:flex items-center gap-2.5 text-right">
-              <div>
-                <div className="text-xs font-medium text-[#111111]">
-                  {user.name}
-                </div>
-                <div className="text-[11px] text-[#787774]">
-                  {ROLE_META[user.role].shortLabel}
-                </div>
-              </div>
-              <div className="w-8 h-8 rounded-[6px] bg-[#F7F6F3] text-[#111111] text-xs font-semibold flex items-center justify-center border border-[#EAEAEA]">
-                {user.name.charAt(0)}
-              </div>
-            </div>
-
+      <PortalNavbar
+        user={user}
+        subtitle="Event Approval"
+        navItems={navItems}
+        onLogout={onLogout}
+        actionButton={
+          user.role === 'CONVENER' ? (
             <button
               type="button"
-              onClick={onLogout}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2F3437] hover:text-[#111111] bg-[#FFFFFF] hover:bg-[#F7F6F3] border border-[#EAEAEA] px-3 py-1.5 rounded-[6px] transition-colors cursor-pointer"
+              onClick={onCreateNew}
+              className="inline-flex items-center justify-center gap-1.5 bg-[#111111] hover:bg-[#2F3437] active:scale-[0.98] text-[#FFFFFF] text-xs font-medium px-3 py-1.5 rounded-[6px] transition cursor-pointer"
             >
-              <IconLogOut className="w-3.5 h-3.5" />
-              Sign out
+              <IconPlus className="w-3.5 h-3.5" />
+              New Proforma
             </button>
-          </div>
-        </div>
-      </header>
+          ) : undefined
+        }
+      />
 
       <main className="max-w-6xl mx-auto px-4 sm:px-8 py-12 space-y-10 animate-enter">
         {/* Editorial Header */}
