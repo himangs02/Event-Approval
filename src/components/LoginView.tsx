@@ -19,11 +19,11 @@ const inputClass =
 
 const WORKFLOW_STAGES = [
   { step: '01', role: 'Convener', detail: 'Drafts & submits event proforma' },
-  { step: '02', role: 'HOS', detail: 'Head of School endorsement' },
-  { step: '03', role: 'IIC', detail: 'Innovation Council review' },
-  { step: '04', role: 'IQAC', detail: 'Quality assurance check' },
-  { step: '05', role: 'PVC', detail: 'Academic review & approval' },
-  { step: '06', role: 'VC', detail: 'Final institutional sign-off' },
+  { step: '02', role: 'HOS', detail: 'Parallel review (any order)' },
+  { step: '03', role: 'IIC', detail: 'Parallel review (any order)' },
+  { step: '04', role: 'IQAC', detail: 'Parallel review (any order)' },
+  { step: '05', role: 'PVC', detail: 'Approves after HOS, IIC & IQAC' },
+  { step: '06', role: 'VC', detail: 'Final sign-off after PVC' },
 ];
 
 export default function LoginView({

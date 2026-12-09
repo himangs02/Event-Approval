@@ -524,7 +524,7 @@ export default function ProformaDetailView({
                 {APPROVAL_ROLES.map((roleKey) => {
                   const st = event.stages[roleKey];
                   const meta = ROLE_META[roleKey];
-                  const isCurrent = statusMeta.pendingRole === roleKey;
+                  const isCurrent = canRoleReviewEvent(event, roleKey);
                   return (
                     <div key={roleKey} className="flex items-start gap-3">
                       <div className="mt-0.5 shrink-0">

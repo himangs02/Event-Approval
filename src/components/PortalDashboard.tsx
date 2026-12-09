@@ -308,7 +308,7 @@ export default function PortalDashboard({
                   Five-stage sign-off
                 </h2>
                 <p className="text-xs text-[#787774] mt-1 leading-relaxed">
-                  Every event proforma moves sequentially through five institutional reviews.
+                  HOS, IIC, and IQAC can approve in any order, followed by PVC and final VC sign-off.
                 </p>
               </div>
 
@@ -403,7 +403,7 @@ export default function PortalDashboard({
                         <div className="grid grid-cols-5 gap-1">
                           {APPROVAL_ROLES.map((r) => {
                             const st = ev.stages[r].status;
-                            const isCur = statusMeta.pendingRole === r;
+                            const isCur = canRoleReviewEvent(ev, r);
                             return (
                               <div
                                 key={r}

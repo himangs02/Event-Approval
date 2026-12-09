@@ -1,5 +1,7 @@
 import type { ApprovalRole, EventRecord, EventStatus, ProformaData, Role } from './types';
 
+export const PARALLEL_APPROVAL_ROLES: ApprovalRole[] = ['HOS', 'IIC', 'IQAC'];
+
 export const APPROVAL_ROLES: ApprovalRole[] = [
   'HOS',
   'IIC',
@@ -71,7 +73,7 @@ export const STATUS_META: Record<
   { label: string; badgeClass: string; pendingRole: ApprovalRole | null }
 > = {
   PENDING_HOS: {
-    label: 'Pending HOS',
+    label: 'Pending HOS / IIC / IQAC',
     badgeClass: 'bg-[#FBF3DB] text-[#956400] border-[#EFE3BE]',
     pendingRole: 'HOS',
   },
@@ -108,22 +110,22 @@ export const STATUS_META: Record<
 };
 
 export function getNextStatusOnApprove(
-  currentStatus: EventStatus
+  event: Pick<EventRecord, 'status' | 'stages'>,
+  approvingRole: ApprovalRole
 ): EventStatus | null {
-  switch (currentStatus) {
-    case 'PENDING_HOS':
-      return 'PENDING_IIC';
-    case 'PENDING_IIC':
-      return 'PENDING_IQAC';
-    case 'PENDING_IQAC':
-      return 'PENDING_PVC';
-    case 'PENDING_PVC':
-      return 'PENDING_VC';
-    case 'PENDING_VC':
-      return 'APPROVED';
-    default:
-      return null;
+  if (PARALLEL_APPROVAL_ROLES.includes(approvingRole)) {
+    const allParallelApproved = PARALLEL_APPROVAL_ROLES.every(
+      (r) => r === approvingRole || event.stages[r]?.status === 'APPROVED'
+    );
+    return allParallelApproved ? 'PENDING_PVC' : 'PENDING_HOS';
   }
+  if (approvingRole === 'PVC' && event.status === 'PENDING_PVC') {
+    return 'PENDING_VC';
+  }
+  if (approvingRole === 'VC' && event.status === 'PENDING_VC') {
+    return 'APPROVED';
+  }
+  return null;
 }
 
 export function getExpectedRoleForStatus(
@@ -134,31 +136,64 @@ export function getExpectedRoleForStatus(
 
 /**
  * Convener can edit an event ONLY if:
- * 1. They are the Convener (and owner/convener role)
- * 2. Either the event is REJECTED (by HOS or anyone else), OR HOS has NOT approved it yet (status === 'PENDING_HOS' && !event.hosApproved)
- * Once HOS approves, edit is BLOCKED unless a subsequent authority rejects it.
+ * 1. They are the Convener
+ * 2. Either the event is REJECTED, OR none of the parallel reviewers (HOS, IIC, IQAC) have approved yet.
  */
 export function canConvenerEditEvent(
-  event: Pick<EventRecord, 'status' | 'hosApproved'>,
+  event: Pick<EventRecord, 'status' | 'hosApproved' | 'stages'>,
   userRole: Role
 ): boolean {
   if (userRole !== 'CONVENER') return false;
   if (event.status === 'REJECTED') return true;
-  if (event.status === 'PENDING_HOS' && !event.hosApproved) return true;
+  if (event.status === 'PENDING_HOS' && !event.hosApproved) {
+    return PARALLEL_APPROVAL_ROLES.every(
+      (r) => event.stages[r]?.status === 'PENDING'
+    );
+  }
   return false;
 }
 
 /**
- * Only HOS, IIC, IQAC, PVC, VC can approve/reject, and only when the event
- * is currently at their stage. Convener and Admin can NEVER approve/reject.
+ * Parallel review rules:
+ * - HOS, IIC, and IQAC can approve/reject anytime in any order while the event is in the initial review phase and their own stage is PENDING.
+ * - PVC can approve/reject ONLY once HOS, IIC, and IQAC have ALL approved.
+ * - VC can approve/reject ONLY once PVC has approved.
+ * - Convener and Admin can NEVER approve/reject.
  */
 export function canRoleReviewEvent(
-  event: Pick<EventRecord, 'status'>,
+  event: Pick<EventRecord, 'status' | 'stages'>,
   userRole: Role
 ): boolean {
   if (userRole === 'CONVENER' || userRole === 'ADMIN') return false;
-  const expectedRole = getExpectedRoleForStatus(event.status);
-  return expectedRole === userRole;
+  if (event.status === 'APPROVED' || event.status === 'REJECTED') return false;
+
+  if (PARALLEL_APPROVAL_ROLES.includes(userRole as ApprovalRole)) {
+    if (event.status === 'PENDING_PVC' || event.status === 'PENDING_VC') {
+      return false;
+    }
+    return event.stages[userRole as ApprovalRole]?.status === 'PENDING';
+  }
+
+  if (userRole === 'PVC') {
+    const allParallelApproved = PARALLEL_APPROVAL_ROLES.every(
+      (r) => event.stages[r]?.status === 'APPROVED'
+    );
+    return (
+      allParallelApproved &&
+      event.status === 'PENDING_PVC' &&
+      event.stages.PVC?.status === 'PENDING'
+    );
+  }
+
+  if (userRole === 'VC') {
+    return (
+      event.status === 'PENDING_VC' &&
+      event.stages.PVC?.status === 'APPROVED' &&
+      event.stages.VC?.status === 'PENDING'
+    );
+  }
+
+  return false;
 }
 
 export function createEmptyProforma(convenerName = ''): ProformaData {

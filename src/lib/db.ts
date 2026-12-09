@@ -12,7 +12,7 @@ import type {
   StageApproval,
   User,
 } from './types';
-import { APPROVAL_ROLES } from './workflow';
+import { PARALLEL_APPROVAL_ROLES } from './workflow';
 
 let poolInstance: Pool | null = null;
 let initPromise: Promise<void> | null = null;
@@ -704,13 +704,11 @@ export async function recordApprovalDecision(
   };
 
   if (decision === 'APPROVE') {
-    const roleIdx = APPROVAL_ROLES.indexOf(roleKey);
-    for (let i = roleIdx + 1; i < APPROVAL_ROLES.length; i++) {
-      const laterRole = APPROVAL_ROLES[i];
-      stages[laterRole] = {
-        ...stages[laterRole],
-        status: 'PENDING',
-      };
+    if (PARALLEL_APPROVAL_ROLES.includes(roleKey)) {
+      stages.PVC = { ...stages.PVC, status: 'PENDING' };
+      stages.VC = { ...stages.VC, status: 'PENDING' };
+    } else if (roleKey === 'PVC') {
+      stages.VC = { ...stages.VC, status: 'PENDING' };
     }
   }
 

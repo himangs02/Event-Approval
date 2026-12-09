@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { getEventById, recordApprovalDecision } from '@/lib/db';
+import type { ApprovalRole } from '@/lib/types';
 import { canRoleReviewEvent, getNextStatusOnApprove } from '@/lib/workflow';
 
 export async function POST(
@@ -63,7 +64,9 @@ export async function POST(
     }
 
     const nextStatus =
-      decision === 'APPROVE' ? getNextStatusOnApprove(existing.status) : 'REJECTED';
+      decision === 'APPROVE'
+        ? getNextStatusOnApprove(existing, user.role as ApprovalRole)
+        : 'REJECTED';
 
     if (!nextStatus) {
       return NextResponse.json(
