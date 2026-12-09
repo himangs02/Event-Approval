@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "Geeta University — Event Approval Proforma Portal",
   description:
     "Online Event Approval Proforma & Multi-Stage Workflow (Convener, HOS, IIC, IQAC, PVC, VC)",
+  icons: {
+    icon: "/icon.svg",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

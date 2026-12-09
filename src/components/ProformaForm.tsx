@@ -11,6 +11,7 @@ import {
 } from './Icons';
 import type { EventRecord, ProformaData } from '@/lib/types';
 import { createEmptyProforma } from '@/lib/workflow';
+import DateRangePicker from './DateRangePicker';
 
 interface ProformaFormProps {
   convenerName: string;
@@ -74,6 +75,13 @@ export default function ProformaForm({
   const [resubmitRemark, setResubmitRemark] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [categoryOpen, setCategoryOpen] = useState(false);
+
+  const filteredCategories = useMemo(() => {
+    const q = form.eventCategory.trim().toLowerCase();
+    if (!q) return CATEGORY_SUGGESTIONS;
+    return CATEGORY_SUGGESTIONS.filter((c) => c.toLowerCase().includes(q));
+  }, [form.eventCategory]);
 
   const budgetTotal = useMemo(() => {
     return form.budgetItems.reduce((sum, item) => {
@@ -308,21 +316,59 @@ export default function ProformaForm({
                     <label className={labelClass}>
                       Event Category (Annexure 1)
                     </label>
-                    <input
-                      type="text"
-                      list="category-suggestions"
-                      value={form.eventCategory}
-                      onChange={(e) =>
-                        setForm({ ...form, eventCategory: e.target.value })
-                      }
-                      placeholder="Select or type category"
-                      className={inputClass}
-                    />
-                    <datalist id="category-suggestions">
-                      {CATEGORY_SUGGESTIONS.map((c) => (
-                        <option key={c} value={c} />
-                      ))}
-                    </datalist>
+                    <div className="relative">
+                      <input
+                        type="text"
+                        value={form.eventCategory}
+                        onFocus={() => setCategoryOpen(true)}
+                        onBlur={() => setTimeout(() => setCategoryOpen(false), 120)}
+                        onChange={(e) => {
+                          setForm({ ...form, eventCategory: e.target.value });
+                          setCategoryOpen(true);
+                        }}
+                        placeholder="Select or type category"
+                        className={`${inputClass} pr-9`}
+                      />
+                      <button
+                        type="button"
+                        tabIndex={-1}
+                        aria-label="Toggle category suggestions"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          setCategoryOpen((prev) => !prev);
+                        }}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#787774] hover:text-[#111111] p-1 cursor-pointer"
+                      >
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-3.5 h-3.5">
+                          <path d="M4 6l4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </button>
+
+                      {categoryOpen && filteredCategories.length > 0 && (
+                        <div className="absolute left-0 right-0 top-full mt-1.5 z-30 rounded-[8px] bg-[#FFFFFF] border border-[#EAEAEA] shadow-[0_6px_20px_rgba(17,17,17,0.06)] py-1 max-h-60 overflow-y-auto">
+                          {filteredCategories.map((c) => {
+                            const isSelected = form.eventCategory === c;
+                            return (
+                              <button
+                                key={c}
+                                type="button"
+                                onMouseDown={(e) => {
+                                  e.preventDefault();
+                                  setForm({ ...form, eventCategory: c });
+                                  setCategoryOpen(false);
+                                }}
+                                className={`w-full text-left px-3.5 py-2 text-sm transition-colors cursor-pointer ${
+                                  isSelected
+                                    ? "bg-[#F7F6F3] text-[#111111] font-medium"
+                                    : "text-[#2F3437] hover:bg-[#F7F6F3] hover:text-[#111111]"
+                                }`} >
+                                {c}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   <div>
@@ -342,14 +388,11 @@ export default function ProformaForm({
 
                   <div>
                     <label className={labelClass}>Proposed Date(s)</label>
-                    <input
-                      type="text"
+                    <DateRangePicker
                       value={form.proposedDates}
-                      onChange={(e) =>
-                        setForm({ ...form, proposedDates: e.target.value })
-                      }
+                      onChange={(val) => setForm({ ...form, proposedDates: val })}
                       placeholder="e.g., 22-12-2026 to 23-12-2026"
-                      className={inputClass}
+                      inputClassName={inputClass}
                     />
                   </div>
 
@@ -1051,26 +1094,26 @@ export default function ProformaForm({
                     </div>
                     <div>
                       <label className={labelClass}>Booking From</label>
-                      <input
-                        type="text"
+                      <DateRangePicker
+                        mode="datetime"
                         value={form.venueBookingFrom}
-                        onChange={(e) =>
-                          setForm({ ...form, venueBookingFrom: e.target.value })
+                        onChange={(val) =>
+                          setForm({ ...form, venueBookingFrom: val })
                         }
                         placeholder="Date & Time"
-                        className={inputClass}
+                        inputClassName={inputClass}
                       />
                     </div>
                     <div>
                       <label className={labelClass}>Booking To</label>
-                      <input
-                        type="text"
+                      <DateRangePicker
+                        mode="datetime"
                         value={form.venueBookingTo}
-                        onChange={(e) =>
-                          setForm({ ...form, venueBookingTo: e.target.value })
+                        onChange={(val) =>
+                          setForm({ ...form, venueBookingTo: val })
                         }
                         placeholder="Date & Time"
-                        className={inputClass}
+                        inputClassName={inputClass}
                       />
                     </div>
                     <div className="sm:col-span-2">
