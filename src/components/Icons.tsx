@@ -211,3 +211,22 @@ export function IconSettings({ className = 'w-4 h-4' }: IconProps) {
     </svg>
   );
 }
+
+export function IconEye({ className = 'w-4 h-4' }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M1.5 8s2.3-4.5 6.5-4.5S14.5 8 14.5 8s-2.3 4.5-6.5 4.5S1.5 8 1.5 8Z" />
+      <circle cx="8" cy="8" r="1.8" />
+    </svg>
+  );
+}
+
+export function IconEyeOff({ className = 'w-4 h-4' }: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M2 2l12 12" />
+      <path d="M6.4 3.7A6.6 6.6 0 0 1 8 3.5c4.2 0 6.5 4.5 6.5 4.5a11.3 11.3 0 0 1-2.2 2.8" />
+      <path d="M10.5 11.9A6.6 6.6 0 0 1 8 12.5C3.8 12.5 1.5 8 1.5 8a11.5 11.5 0 0 1 2.7-3.3" />
+    </svg>
+  );
+}

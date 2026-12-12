@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import type { User } from '@/lib/types';
-import { IconArrowLeft, IconArrowRight, IconLock, IconMail } from './Icons';
+import { IconArrowLeft, IconArrowRight, IconEye, IconEyeOff, IconLock, IconMail } from './Icons';
 
 interface LoginViewProps {
   onLoggedIn: (user: User) => void;
@@ -34,9 +34,12 @@ export default function LoginView({
   const [mode, setMode] = useState<AuthMode>('SIGN_IN');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -354,13 +357,25 @@ export default function LoginView({
                   <div className="relative">
                     <IconLock className="w-4 h-4 text-[#787774] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
-                      type="password"
+                      type={showPassword ? 'text' : 'password'}
                       required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Enter your password"
-                      className={inputClass}
+                      className={`${inputClass} pr-10`}
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#787774] hover:text-[#111111] transition-colors cursor-pointer"
+                    >
+                      {showPassword ? (
+                        <IconEyeOff className="w-4 h-4" />
+                      ) : (
+                        <IconEye className="w-4 h-4" />
+                      )}
+                    </button>
                   </div>
                 </div>
 
@@ -492,14 +507,26 @@ export default function LoginView({
                   <div className="relative">
                     <IconLock className="w-4 h-4 text-[#787774] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
-                      type="password"
+                      type={showNewPassword ? 'text' : 'password'}
                       required
                       minLength={6}
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="Minimum 6 characters"
-                      className={inputClass}
+                      className={`${inputClass} pr-10`}
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPassword((prev) => !prev)}
+                      aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#787774] hover:text-[#111111] transition-colors cursor-pointer"
+                    >
+                      {showNewPassword ? (
+                        <IconEyeOff className="w-4 h-4" />
+                      ) : (
+                        <IconEye className="w-4 h-4" />
+                      )}
+                    </button>
                   </div>
                 </div>
 
@@ -510,14 +537,26 @@ export default function LoginView({
                   <div className="relative">
                     <IconLock className="w-4 h-4 text-[#787774] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
-                      type="password"
+                      type={showConfirmPassword ? 'text' : 'password'}
                       required
                       minLength={6}
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Re-enter new password"
-                      className={inputClass}
+                      className={`${inputClass} pr-10`}
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword((prev) => !prev)}
+                      aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#787774] hover:text-[#111111] transition-colors cursor-pointer"
+                    >
+                      {showConfirmPassword ? (
+                        <IconEyeOff className="w-4 h-4" />
+                      ) : (
+                        <IconEye className="w-4 h-4" />
+                      )}
+                    </button>
                   </div>
                 </div>
 
